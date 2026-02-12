@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Be My Valentine? 💖</title>
+  <style>
+    :root{
+      --bg1:#ffd6e7;
+      --bg2:#ff9fbf;
+      --bg3:#a78bfa;
+      --card: rgba(255,255,255,.82);
+      --text:#1f1f1f;
+      --muted: rgba(31,31,31,.68);
+      --yes:#22c55e;
+      --no:#111827;
+      --shadow: 0 22px 70px rgba(0,0,0,.15);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      overflow:hidden;
+      display:grid;
+      place-items:center;
+      background:
+        radial-gradient(60vw 60vw at 20% 15%, var(--bg1), transparent 65%),
+        radial-gradient(55vw 55vw at 85% 30%, var(--bg2), transparent 60%),
+        radial-gradient(55vw 55vw at 60% 85%, var(--bg3), transparent 55%),
+        linear-gradient(135deg, #fff, #ffe3ef);
+    }
+
+    .glow{
+      position:absolute;
+      inset:-30%;
+      background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.65), transparent 55%);
+      filter: blur(14px);
+      opacity:.7;
+      pointer-events:none;
+    }
+
+    /* floating hearts */
+    .floaters{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .heart{
+      position:absolute;
+      font-size: 18px;
+      opacity:.28;
+      animation: floatUp linear forwards;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(20vh) scale(.9) rotate(0deg); opacity:0; }
+      15%{ opacity:.28; }
+      to{ transform: translateY(-120vh) scale(1.2) rotate(25deg); opacity:0; }
+    }
+
+    .card{
+      position:relative;
+      width:min(620px, calc(100% - 28px));
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.55);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px 22px;
+      backdrop-filter: blur(10px);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      font-weight:800;
+      font-size:12px;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      padding: 8px 12px;
+      border-radius:999px;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(255,255,255,.6);
+    }
+
+    h1{
+      margin:14px 0 8px;
+      font-size: clamp(28px, 4.8vw, 44px);
+      line-height:1.05;
+      letter-spacing:-.03em;
+    }
+
+    .sub{
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+
+    .stage{
+      position:relative;
+      margin-top: 8px;
+      height: 140px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.55);
+      border: 1px dashed rgba(0,0,0,.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    .question{
+      text-align:center;
+      padding: 0 12px;
+    }
+
+    .buttons-wrap{
+      margin-top: 18px;
+      display:flex;
+      justify-content:center;
+    }
+
+    /* Button tray is relative so we can move "No" around inside it */
+    .tray{
+      position:relative;
+      width:min(520px, 100%);
+      height: 82px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+    }
+
+    button{
+      border:0;
+      border-radius:999px;
+      padding: 14px 22px;
+      font-weight: 800;
+      cursor:pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease, opacity 160ms ease;
+      user-select:none;
+      touch-action: manipulation;
+      will-change: transform;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    #yesBtn{
+      background: var(--yes);
+      color:#fff;
+      box-shadow: 0 14px 28px rgba(34,197,94,.28);
+      transform: scale(1);
+    }
+    #yesBtn:hover{ filter: brightness(1.03); }
+
+    #noBtn{
+      position:absolute; /* we’ll move it around the tray */
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%) scale(1);
+      background: var(--no);
+      color:#fff;
+      box-shadow: 0 14px 28px rgba(17,24,39,.22);
+    }
+
+    .hint{
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: rgba(31,31,31,.55);
+      text-align:center;
+    }
+
+    .result{
+      margin-top: 16px;
+      min-height: 74px;
+      border-radius: 18px;
+      padding: 14px 14px;
+      background: rgba(255,255,255,.6);
+      border: 1px solid rgba(0,0,0,.06);
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      justify-content:center;
+    }
+
+    .result strong{
+      font-size: 18px;
+    }
+
+    .type{
+      font-size: 14px;
+      color: rgba(31,31,31,.72);
+      line-height:1.45;
+      min-height: 22px;
+    }
+
+    .actions{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+    }
+    .mini{
+      padding: 10px 14px;
+      font-weight: 800;
+      background: rgba(255,255,255,.7);
+      border: 1px solid rgba(0,0,0,.08);
+      box-shadow: none;
+      color: rgba(0,0,0,.78);
+    }
+
+    /* Confetti */
+    .confetti{
+      position:absolute;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+    .piece{
+      position:absolute;
+      width:10px;
+      height:14px;
+      border-radius:3px;
+      opacity:.95;
+      animation: fall 1200ms ease-out forwards;
+    }
+    @keyframes fall{
+      0%{ transform: translateY(-20px) rotate(0deg); opacity:0; }
+      15%{ opacity:1; }
+      100%{ transform: translateY(520px) rotate(360deg); opacity:0; }
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 420px){
+      .tray{ height: 96px; }
+      button{ width: 100%; justify-content:center; }
+      #noBtn{ width: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="floaters" id="floaters"></div>
+
+  <div class="card" id="card">
+    <div class="badge">💌 A very important question</div>
+
+    <h1>Will you be my Valentine? 💖</h1>
+    <p class="sub">
+      I made you a tiny website because you deserve cute things.  
+      Please choose… responsibly 😌
+    </p>
+
+    <div class="stage" id="stage">
+      <div class="question">
+        <div style="font-size:38px; margin-bottom:6px;">🥹👉👈</div>
+        <div style="font-weight:900; font-size:18px;">Say yes and I’ll plan something special.</div>
+      </div>
+      <div class="confetti" id="confetti"></div>
+    </div>
+
+    <div class="buttons-wrap">
+      <div class="tray" id="tray">
+        <button id="yesBtn">YES! 💕</button>
+        <button id="noBtn">No 🙈</button>
+      </div>
+    </div>
+
+    <div class="hint" id="hint">Tip: the “No” button is shy and might run away.</div>
+
+    <div class="result">
+      <strong id="headline">Waiting for your answer…</strong>
+      <div class="type" id="type"></div>
+      <div class="actions" id="actions" style="display:none;">
+        <button class="mini" id="copyBtn">Copy message</button>
+        <button class="mini" id="resetBtn">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const tray = document.getElementById("tray");
+    const stage = document.getElementById("stage");
+    const confetti = document.getElementById("confetti");
+    const headline = document.getElementById("headline");
+    const typeEl = document.getElementById("type");
+    const actions = document.getElementById("actions");
+    const copyBtn = document.getElementById("copyBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const floaters = document.getElementById("floaters");
+
+    let yesScale = 1;
+    let noScale = 1;
+    let attempts = 0;
+    let locked = false;
+
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+    // --- Floating hearts ---
+    const heartChars = ["💗","💖","💘","💕","💞","💓"];
+    function spawnHeart(){
+      const h = document.createElement("div");
+      h.className = "heart";
+      h.textContent = heartChars[(Math.random()*heartChars.length)|0];
+      h.style.left = (Math.random()*100) + "%";
+      h.style.bottom = (-10 - Math.random()*20) + "px";
+      const dur = 6 + Math.random()*6;
+      h.style.animationDuration = dur + "s";
+      h.style.fontSize = (14 + Math.random()*18) + "px";
+      floaters.appendChild(h);
+      setTimeout(()=>h.remove(), dur*1000);
+    }
+    setInterval(spawnHeart, 520);
+
+    // --- Confetti ---
+    function popConfetti(){
+      confetti.innerHTML = "";
+      const count = 46;
+      for(let i=0;i<count;i++){
+        const el = document.createElement("div");
+        el.className = "piece";
+        el.style.left = Math.random()*100 + "%";
+        el.style.top = "-10px";
+        el.style.background = `hsl(${Math.random()*360}, 90%, 60%)`;
+        el.style.animationDelay = (Math.random()*140) + "ms";
+        confetti.appendChild(el);
+      }
+      setTimeout(()=> confetti.innerHTML="", 1600);
+    }
+
+    // --- Typewriter ---
+    function typewrite(text){
+      typeEl.textContent = "";
+      let i = 0;
+      const tick = () => {
+        typeEl.textContent = text.slice(0, i++);
+        if(i <= text.length) requestAnimationFrame(tick);
+      };
+      tick();
+    }
+
+    // --- Positioning "No" ---
+    function placeNo(x, y){
+      // x/y are in tray coords (0..width/height)
+      const rect = tray.getBoundingClientRect();
+      const pad = 10;
+
+      // measure button
+      const b = noBtn.getBoundingClientRect();
+      const bw = b.width, bh = b.height;
+
+      const cx = clamp(x, pad + bw/2, rect.width - pad - bw/2);
+      const cy = clamp(y, pad + bh/2, rect.height - pad - bh/2);
+
+      noBtn.style.left = cx + "px";
+      noBtn.style.top = cy + "px";
+      noBtn.style.transform = `translate(-50%, -50%) scale(${noScale})`;
+    }
+
+    function updateButtons(){
+      yesBtn.style.transform = `scale(${yesScale})`;
+      noBtn.style.transform = `translate(-50%, -50%) scale(${noScale})`;
+      noBtn.style.opacity = noScale < 0.5 ? "0.7" : "1";
+    }
+
+    // Start with "No" slightly to the right
+    requestAnimationFrame(() => {
+      const rect = tray.getBoundingClientRect();
+      placeNo(rect.width * 0.72, rect.height * 0.5);
+      updateButtons();
+    });
+
+    function dodge(pointerClientX, pointerClientY){
+      if(locked) return;
+
+      attempts++;
+      // shrink no & grow yes
+      noScale = clamp(noScale * 0.86, 0.18, 1);
+      yesScale = clamp(yesScale * 1.08, 1, 2.35);
+
+      const rect = tray.getBoundingClientRect();
+      const px = pointerClientX - rect.left;
+      const py = pointerClientY - rect.top;
+
+      // Move away from pointer with some randomness
+      const dx = (px < rect.width/2 ? 1 : -1) * (70 + Math.random()*90);
+      const dy = (py < rect.height/2 ? 1 : -1) * (25 + Math.random()*60);
+
+      const currentLeft = parseFloat(getComputedStyle(noBtn).left) || rect.width/2;
+      const currentTop  = parseFloat(getComputedStyle(noBtn).top)  || rect.height/2;
+
+      placeNo(currentLeft + dx, currentTop + dy);
+      updateButtons();
+
+      // fun text changes
+      if(attempts === 2) headline.textContent = "Hehe… try again 😇";
+      if(attempts === 4) headline.textContent = "It’s getting nervous 😅";
+      if(attempts === 6) headline.textContent = "Just press YES already 😭";
+      if(attempts >= 7) noBtn.textContent = "I’m scared 🫣";
+    }
+
+    // Desktop: dodge when cursor gets close
+    tray.addEventListener("mousemove", (e) => {
+      if(locked) return;
+      // only dodge if near the no button
+      const nb = noBtn.getBoundingClientRect();
+      const distX = Math.abs(e.clientX - (nb.left + nb.width/2));
+      const distY = Math.abs(e.clientY - (nb.top + nb.height/2));
+      if(distX < 80 && distY < 55){
+        dodge(e.clientX, e.clientY);
+      }
+    });
+
+    // Mobile: dodge on touchstart near the no button
+    tray.addEventListener("touchstart", (e) => {
+      if(locked) return;
+      const t = e.touches[0];
+      const nb = noBtn.getBoundingClientRect();
+      const distX = Math.abs(t.clientX - (nb.left + nb.width/2));
+      const distY = Math.abs(t.clientY - (nb.top + nb.height/2));
+      if(distX < 90 && distY < 70){
+        dodge(t.clientX, t.clientY);
+      }
+    }, { passive: true });
+
+    // If she somehow taps "No"
+    noBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      dodge(e.clientX || (window.innerWidth/2), e.clientY || (window.innerHeight/2));
+    });
+
+    yesBtn.addEventListener("click", async () => {
+      if(locked) return;
+      locked = true;
+
+      headline.textContent = "YAY!!! 💘";
+      popConfetti();
+
+      // Cute message
+      const msg =
+        "You just made me the happiest person 😭💖\n" +
+        "Thank you for being you.\n" +
+        "Now let me spoil you this Valentine’s 🌹";
+
+      typewrite(msg);
+
+      // lock buttons
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      yesBtn.style.cursor = "default";
+      noBtn.style.cursor = "default";
+      noBtn.style.opacity = "0.55";
+
+      actions.style.display = "flex";
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = typeEl.textContent || "She said yes!! 💖";
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied ✅";
+        setTimeout(()=> copyBtn.textContent = "Copy message", 1200);
+      }catch{
+        copyBtn.textContent = "Copy failed";
+        setTimeout(()=> copyBtn.textContent = "Copy message", 1200);
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      locked = false;
+      attempts = 0;
+      yesScale = 1;
+      noScale = 1;
+      noBtn.textContent = "No 🙈";
+      headline.textContent = "Waiting for your answer…";
+      typeEl.textContent = "";
+      actions.style.display = "none";
+
+      yesBtn.disabled = false;
+      noBtn.disabled = false;
+      yesBtn.style.cursor = "pointer";
+      noBtn.style.cursor = "pointer";
+      noBtn.style.opacity = "1";
+
+      const rect = tray.getBoundingClientRect();
+      placeNo(rect.width * 0.72, rect.height * 0.5);
+      updateButtons();
+    });
+
+    // Keep "No" inside tray on resize
+    window.addEventListener("resize", () => {
+      const rect = tray.getBoundingClientRect();
+      const left = parseFloat(getComputedStyle(noBtn).left) || rect.width/2;
+      const top  = parseFloat(getComputedStyle(noBtn).top)  || rect.height/2;
+      placeNo(left, top);
+      updateButtons();
+    });
+  </script>
+</body>
+</html>
